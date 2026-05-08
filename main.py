@@ -4,28 +4,33 @@ import qrcode
 import os
 import shutil
 from PIL import Image, ImageDraw, ImageFont
+import os
+from spotipy import Spotify
+from spotipy.oauth2 import SpotifyOAuth
 from fpdf import FPDF
+from data import analyze_playlist# Deine Liste mit Spotify-Links (oder anderen Links)
+# links = {
+#     "https://open.spotify.com/intl-de/track/2wBnZdVWa5jVpvYRfGU7rP?si=0021c2775cb044f3":"Marry on a cross",
+#     "https://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "hbttps://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "htctps://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "httdps://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "httpes://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "httpsf://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https:g//open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https:/h/open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https://iopen.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https://ojpen.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https://opken.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https://opeln.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https://openm.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https://open.nspotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https://open.sopotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
+#     "https://open.spotify.com/intl-de/track/6vJ4egoPoiPKUyohVOfVHC?si=f508ccfa9b134171": "MF"
+# }
 
-# Deine Liste mit Spotify-Links (oder anderen Links)
-links = {
-    "https://open.spotify.com/intl-de/track/2wBnZdVWa5jVpvYRfGU7rP?si=0021c2775cb044f3":"Marry on a cross",
-    "https://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "hbttps://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "htctps://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "httdps://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "httpes://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "httpsf://open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https:g//open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https:/h/open.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https://iopen.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https://ojpen.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https://opken.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https://opeln.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https://openm.spotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https://open.nspotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https://open.sopotify.com/intl-de/track/3I10tZ5MgEMo4WryCNJkZQ?si=455c54d438284293": "Major Tom",
-    "https://open.spotify.com/intl-de/track/6vJ4egoPoiPKUyohVOfVHC?si=f508ccfa9b134171": "MF"
-}
+LINK = "https://open.spotify.com/playlist/2uQHYq5i6ATzaCRSuTPyEw?si=WPZxx0bDTpuEicDBuRWZ0A"
+
 qrcode_dir = "qr_codes"
 data_dir = "data_pictures"
 #FORMAT /pictures_{i+1}.png" f"/qrcode_{i+1}.png"
@@ -41,7 +46,7 @@ def prepare_folder(folder_path):
 
 
 
-def create_fitted_text_image(text, i):
+def create_fitted_text_image(lis, i):
     file_path = f"{data_dir}/pictures_{i+1}.png"
     size = 800
     padding = 40  # Rand, damit der Text nicht direkt am Kante klebt
@@ -51,7 +56,7 @@ def create_fitted_text_image(text, i):
     # 1. Start-Schriftgröße (sehr groß)
     current_font_size = 150 
     font_path = "/System/Library/Fonts/Helvetica.ttc" # Windows: "arial.ttf" | macOS: "/System/Library/Fonts/Helvetica.ttc"
-    
+    text = str(lis[1])+"\n"+str(lis[2])+"\n"+str(lis[3])
     # 2. Die Schrumpf-Schleife
     while current_font_size > 10:
         try:
@@ -89,15 +94,15 @@ def generate_qr_codes(link_list):
 
     
     for i, link in enumerate(link_list):
-        create_fitted_text_image(links[link],i)
-        link = link.split('?')[0]
+        create_fitted_text_image(link,i)
+        links = link[0].split('?')[0]
         qr = qrcode.QRCode(
             version=4,
             error_correction=qrcode.constants.ERROR_CORRECT_M, # Mittelstark für gute Scanbarkeit
             box_size=8,
             border=4,
         )
-        qr.add_data(link)
+        qr.add_data(links)
         qr.make(fit=True)
 
         img = qr.make_image(fill_color="black", back_color="white")
@@ -107,10 +112,10 @@ def generate_qr_codes(link_list):
         img.save(file_path)
         print(f"Generiert: {file_path}")
         
-def create_pdf():
+def create_pdf(list):
     pdf = FPDF(orientation="P", unit="mm", format="A4")
-    for i in range(0, len(links), 12):
-        addtemplate(pdf,i,min(i+11,len(links)-1))
+    for i in range(0, len(list), 12):
+        addtemplate(pdf,i,min(i+11,len(list)-1))
     pdf.output("finalpdf.pdf")
 
 def addtemplate(pdf,fro,to): # fro inclusive to inclusive
@@ -147,8 +152,13 @@ def addtemplate(pdf,fro,to): # fro inclusive to inclusive
             pdf.rect(x_pos, y_pos, box_size, box_size)
 
 def main():
-    generate_qr_codes(links)
-    create_pdf()
+    try:
+        list = analyze_playlist(LINK,10)
+        generate_qr_codes(list)
+        create_pdf(list)
+    except Exception:
+        print("error")
+    
 
 if __name__ == "__main__":
     main()
